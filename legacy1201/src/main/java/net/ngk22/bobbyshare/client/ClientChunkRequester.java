@@ -96,12 +96,13 @@ public final class ClientChunkRequester {
             return;
         }
 
-        INVALIDATED.remove(pos);
+        boolean wasInvalidated = INVALIDATED.remove(pos);
         CompletableFuture<Optional<NbtCompound>> future = PENDING.remove(pos);
         if (future != null) {
             future.complete(payload.nbt());
-            return;
         }
+        // Initial loads are handled by the mixin future; only invalidations and unsolicited responses need hot-swap handling.
+        if (future != null && !wasInvalidated) return;
 
         if (!FabricLoader.getInstance().isModLoaded("bobby")) return;
         payload.nbt().ifPresentOrElse(nbt -> {
@@ -109,10 +110,12 @@ public final class ClientChunkRequester {
                 MinecraftClient client = MinecraftClient.getInstance();
                 if (client.world != null && client.world.getChunkManager() instanceof ClientChunkManagerExt ext) {
                     var manager = ext.bobby_getFakeChunkManager();
-                    if (manager != null && manager.getStorage() != null) {
+                    if (manager != null) {
                         CompletableFuture.runAsync(() -> {
                             try {
-                                manager.getStorage().save(pos, nbt);
+                                if (manager.getStorage() != null) {
+                                    manager.getStorage().save(pos, nbt);
+                                }
                                 if (manager.getChunk(pos.x, pos.z) != null) {
                                     var deserialized = de.johni0702.minecraft.bobby.ChunkSerializer.deserialize(pos, nbt, client.world);
                                     if (deserialized != null) {

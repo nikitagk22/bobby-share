@@ -1,6 +1,6 @@
 # Bobby Share
 
-[![Minecraft Version](https://img.shields.io/badge/Minecraft-1.20.1%20--%2026.2-blue.svg)](https://modrinth.com/mod/bobby-share)
+[![Minecraft Version](https://img.shields.io/badge/Minecraft-1.20.1%20--%2026.4-blue.svg)](https://modrinth.com/mod/bobby-share)
 [![Platform](https://img.shields.io/badge/Platform-Fabric-red.svg)](https://fabricmc.net)
 [![Modrinth](https://img.shields.io/badge/Modrinth-Release-green.svg)](https://modrinth.com/mod/bobby-share)
 [![CurseForge](https://img.shields.io/badge/CurseForge-Release-orange.svg)](https://www.curseforge.com/minecraft/mc-mods/bobby-share)
@@ -23,11 +23,11 @@ Bobby is a client-side mod that allows you to have a render distance greater tha
 
 ---
 
-### 🔄 Real-Time Chunk Cache Invalidation & Seamless Hot-Swapping (v1.3.0+ & v1.4.0)
+### 🔄 Real-Time Chunk Cache Invalidation & Seamless Hot-Swapping (v1.3.0+, fixed in v1.4.1)
 Never worry about outdated distant view distances or visual holes again!
 * **Instant Sync:** Whenever a player breaks a block, places a block, or explodes terrain on the server, Bobby Share invalidates the modified chunk in real time.
 * **Zero Overhead:** Sends a tiny 8-byte notification packet to connected clients. 
-* **Seamless Hot-Swap Updating (New in v1.4.0):** Modified chunks are updated and injected directly into Bobby's active visual memory on the client without unloading, completely eliminating render flashes, stutter, and gaping black voids.
+* **Seamless Hot-Swap Updating (v1.4.0, fixed for invalidations in v1.4.1):** Modified chunks are updated and injected directly into Bobby's active visual memory on the client without unloading, completely eliminating render flashes, stutter, and gaping black voids.
 * **Stale Packet Discard:** Automatically discards out-of-order in-flight responses if a chunk was modified while network packets were in transit.
 
 ---
@@ -64,11 +64,12 @@ You can configure Bobby Share's performance settings using the auto-generated co
 ### 📥 Installation & Setup
 To stream chunks successfully, **Bobby Share** must be installed on both the server and client:
 
-* **Client-Side:** Place the `bobbyshare-1.4.0+mc<version>.jar` **AND** the original `bobby-*.jar` in your `.minecraft/mods/` directory.
-* **Server-Side:** Place **ONLY** the `bobbyshare-1.4.0+mc<version>.jar` in your server's `mods/` directory. 
+* **Client-Side:** Place the `bobbyshare-1.4.1+mc<version>.jar` **AND** the original `bobby-*.jar` in your `.minecraft/mods/` directory.
+  For Minecraft **26.3**, use Bobby **5.2.17+mc26.3**; for Minecraft **26.4 / 26.4.1**, use Bobby **5.2.18+mc26.4** (each Bobby build is pinned to its Minecraft version).
+* **Server-Side:** Place **ONLY** the `bobbyshare-1.4.1+mc<version>.jar` in your server's `mods/` directory. 
   *(WARNING: Do NOT put the original Bobby mod on the server, as it is client-side only and will crash the server on startup).*
 
-Supported Minecraft Versions: **1.20.1 to 26.2** across 13 dedicated version builds available in [GitHub Releases](https://github.com/nikitagk22/bobby-share/releases), [Modrinth](https://modrinth.com/mod/bobby-share), and [CurseForge](https://www.curseforge.com/minecraft/mc-mods/bobby-share).
+Supported Minecraft Versions: **1.20.1 to 26.4** across 15 dedicated version builds available in [GitHub Releases](https://github.com/nikitagk22/bobby-share/releases), [Modrinth](https://modrinth.com/mod/bobby-share), and [CurseForge](https://www.curseforge.com/minecraft/mc-mods/bobby-share). The **v1.4.1** release covers all 15 builds, including Minecraft **26.3** and **26.4 / 26.4.1**.
 
 ---
 
@@ -77,7 +78,15 @@ To build the mod from source for any target Minecraft version:
 ```bash
 ./gradlew build
 ```
-Compiled release jars will be located in the `releases/` directory.
+For the Minecraft 26.3 port specifically:
+```bash
+./gradlew -p modern263 build
+```
+For the Minecraft 26.4 port specifically (the module also ships its own Gradle 9.9.4 wrapper):
+```bash
+cd modern264 && ./gradlew build
+```
+Compiled release jars will be located in the `releases/` directory. Building requires Java 25; the Gradle wrapper is pinned to 9.9.4 (Loom 1.19.7).
 
 ---
 

@@ -118,10 +118,13 @@ public class ClientChunkRequester {
             return;
         }
 
-        invalidatedChunks.remove(pos);
+        boolean wasInvalidated = invalidatedChunks.remove(pos);
         CompletableFuture<Optional<CompoundTag>> future = pendingRequests.remove(pos);
         if (future != null) {
             future.complete(payload.nbt());
+        }
+        // Initial loads are handled by the mixin future; only invalidations and unsolicited responses need hot-swap handling.
+        if (future != null && !wasInvalidated) {
             return;
         }
 
@@ -133,10 +136,12 @@ public class ClientChunkRequester {
                 Minecraft client = Minecraft.getInstance();
                 if (client.level != null && client.level.getChunkSource() instanceof ClientChunkCacheExt ext) {
                     var fakeManager = ext.bobby_getFakeChunkManager();
-                    if (fakeManager != null && fakeManager.getStorage() != null) {
+                    if (fakeManager != null) {
                         CompletableFuture.runAsync(() -> {
                             try {
-                                fakeManager.getStorage().save(pos, nbt);
+                                if (fakeManager.getStorage() != null) {
+                                    fakeManager.getStorage().save(pos, nbt);
+                                }
                                 if (fakeManager.getChunk(pos.x(), pos.z()) != null) {
                                     var deserialized = de.johni0702.minecraft.bobby.ChunkSerializer.deserialize(pos, nbt, client.level);
                                     if (deserialized != null && deserialized.getRight() != null) {
